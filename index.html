@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的 AI 櫻花韓文學習隨身本</title>
+    <style>
+        :root { --main-pink: #FF7E9C; --dark-pink: #D81B60; --light-pink: #FFEBF0; --hover-pink: #FF5B84; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #fff5f8; margin: 0; padding: 15px; color: #333; padding-bottom: 60px; }
+        .container { max-width: 600px; margin: auto; background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(233, 30, 99, 0.15); overflow: hidden; }
+        .header { background-color: var(--main-pink); color: white; text-align: center; padding: 20px; font-size: 22px; font-weight: bold; position: relative;}
+        
+        /* 導覽列 */
+        .tabs { display: flex; background-color: var(--hover-pink); overflow-x: auto;}
+        .tab { flex: 1; min-width: 80px; text-align: center; padding: 12px 5px; cursor: pointer; color: white; transition: background 0.3s; font-size: 14px; font-weight: bold;}
+        .tab:hover, .tab.active { background-color: var(--dark-pink); }
+        
+        .content { padding: 20px; display: none; }
+        .content.active { display: block; }
+        h3 { color: var(--dark-pink); border-bottom: 2px solid var(--light-pink); padding-bottom: 5px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center;}
+        .hint { font-size: 13px; color: #A02B4E; text-align: center; margin-bottom: 15px; background: var(--light-pink); padding: 8px; border-radius: 8px;}
+        
+        /* 控制項 */
+        .btn { background: var(--main-pink); color: white; border: none; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: bold;}
+        .btn:hover { background: var(--dark-pink); }
+        .hide-rom .rom { display: none !important; }
+
+        /* 40音 */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 10px; margin-bottom: 20px;}
+        .card { background: var(--light-pink); border-radius: 10px; padding: 15px 5px; text-align: center; cursor: pointer; transition: transform 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.03); }
+        .card:hover { transform: translateY(-3px); background: #FFD6E1; }
+        .ko { font-size: 28px; font-weight: bold; color: var(--dark-pink); }
+        .rom { font-size: 13px; color: #777; margin-top: 3px;}
+
+        /* 會話與單字清單 */
+        .item-row { background: #fdfdfd; padding: 15px; border-left: 5px solid var(--main-pink); margin-bottom: 10px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
+        .item-row:hover { background: var(--light-pink); }
+        .item-text { flex-grow: 1; }
+        .item-ko { font-size: 18px; font-weight: bold; margin-bottom: 4px; }
+        .fav-btn { font-size: 20px; color: #ccc; cursor: pointer; padding: 0 10px; transition: color 0.2s;}
+        .fav-btn.active { color: #FFD700; }
+        .mic-btn { font-size: 18px; background: none; border: none; cursor: pointer; margin-left: 10px; color: #666;}
+        .mic-btn:hover { color: var(--dark-pink); }
+
+        /* 翻翻卡 (Flashcard) */
+        .flashcard-container { perspective: 1000px; width: 100%; height: 200px; margin: 20px 0; }
+        .flashcard { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.6s; cursor: pointer; }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); padding: 20px; box-sizing: border-box;}
+        .card-front { background: var(--light-pink); border: 2px solid var(--main-pink); }
+        .card-back { background: #fff; border: 2px solid var(--dark-pink); transform: rotateY(180deg); }
+
+        /* 測驗區 */
+        .quiz-box { background: #f9f9f9; padding: 20px; border-radius: 12px; text-align: center; border: 1px dashed var(--main-pink); }
+        .quiz-option { background: white; border: 2px solid var(--light-pink); padding: 12px; margin: 10px 0; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.2s;}
+        .quiz-option:hover { background: var(--light-pink); border-color: var(--main-pink); }
+
+        /* 表單輸入 */
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 5px; color: var(--dark-pink);}
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 15px;}
+        .form-group input:focus { border-color: var(--main-pink); outline: none;}
+    </style>
+</head>
+<body class="">
+
+<div class="container">
+    <div class="header">
+        🌸 我的 AI 櫻花韓文學習隨身本
+    </div>
+    
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('tab-alphabet')">40音</div>
+        <div class="tab" onclick="switchTab('tab-conv')">主題會話</div>
+        <div class="tab" onclick="switchTab('tab-vocab')">單字庫</div>
+        <div class="tab" onclick="switchTab('tab-flash')">翻翻卡</div>
+        <div class="tab" onclick="switchTab('tab-quiz')">聽力測驗</div>
+        <div class="tab" onclick="switchTab('tab-manage')" style="background:#5c6bc0">➕ 新增內容</div>
+    </div>
+
+    <div id="tab-alphabet" class="content active">
+        <div class="hint">🔈 點擊卡片聽發音 | <button class="btn" onclick="toggleRom()">開關拼音顯示</button></div>
+        <h3>基本母音</h3>
+        <div class="grid" id="vowels-grid"></div>
+        <h3>基本子音</h3>
+        <div class="grid" id="consonants-grid"></div>
+    </div>
+
+    <div id="tab-conv" class="content">
+        <div class="hint">🔈 點/讀韓文 | 🎤 測試發音</div>
+        <h3>日常會話</h3>
+        <div id="conv-list"></div>
+    </div>
+
+    <div id="tab-vocab" class="content">
+        <div class="hint">
+            <button class="btn" onclick="toggleRom()">開關拼音</button>
+            <button class="btn" id="filter-fav-btn" onclick="toggleFavFilter()">⭐ 只看收藏</button>
+        </div>
+        <h3>專屬單字庫</h3>
+        <div id="vocab-list"></div>
+    </div>
+
+    <div id="tab-flash" class="content">
+        <div class="hint">🔄 點擊卡片可以翻面看中文解釋</div>
+        <div class="flashcard-container">
+            <div class="flashcard" id="flashcard" onclick="this.classList.toggle('flipped')">
+                <div class="card-front">
+                    <span style="font-size: 14px; color:#aaa; position:absolute; top:10px;">韓文 (點擊翻面)</span>
+                    <div class="ko" id="flash-ko" style="font-size: 40px;">請先去新增單字</div>
+                </div>
+                <div class="card-back">
+                    <span style="font-size: 14px; color:#aaa; position:absolute; top:10px;">中文解釋</span>
+                    <div id="flash-zh" style="font-size: 24px; font-weight:bold; color:var(--dark-pink)">-</div>
+                </div>
+            </div>
+        </div>
+        <div style="text-align:center;">
+            <button class="btn" onclick="nextFlashcard()">換下一張 👉</button>
+        </div>
+    </div>
+
+    <div id="tab-quiz" class="content">
+        <div class="hint">👂 聽聲音，選出正確的中文意思！</div>
+        <div class="quiz-box">
+            <button class="btn" style="font-size:16px; padding:10px 20px;" onclick="playQuizAudio()">🔊 播放題目聲音</button>
+            <div id="quiz-options-container" style="margin-top:20px;">
+                </div>
+            <div id="quiz-result" style="margin-top:15px; font-weight:bold; font-size:16px;"></div>
+        </div>
+    </div>
+
+    <div id="tab-manage" class="content">
+        <h3>➕ 自訂新增教材</h3>
+        <div class="form-group">
+            <label>項目類型</label>
+            <select id="input-type">
+                <option value="vocab">單字 (Vocabulary)</option>
+                <option value="conv">會話 (Conversation)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>韓文字 (Hangul)</label>
+            <input type="text" id="input-ko" placeholder="例如：우유 或 안녕하세요.">
+        </div>
+        <div class="form-group">
+            <label>中文翻譯 (Translation)</label>
+            <input type="text" id="input-zh" placeholder="例如：牛奶 或 你好。">
+        </div>
+        <div class="form-group">
+            <label>羅馬拼音/發音提示 (Optional)</label>
+            <input type="text" id="input-rom" placeholder="例如：u-yu">
+        </div>
+        <button class="btn" style="width:100%; padding:12px; font-size:15px; background:#4caf50;" onclick="addNewItem()">✨ 儲存到我的自訂課本</button>
+        
+        <br><br>
+        <button class="btn" style="background:#777; width:100%; font-size:11px;" onclick="clearAllData()">⚠️ 清空我新增的所有資料(還原預設)</button>
+    </div>
+</div>
+
+<script>
+    // 內建預設教材
+    const defaultVowels = [['ㅏ','a'],['ㅑ','ya'],['ㅓ','eo'],['ㅕ','yeo'],['ㅗ','o'],['ㅛ','yo'],['ㅜ','u'],['ㅠ','yu']];
+    const defaultConsonants = [['ㄱ','g/k','기역'],['ㄴ','n','니은'],['ㄷ','d/t','디귿'],['ㄹ','r/l','리을'],['ㅁ','m','미음'],['ㅂ','b/p','비읍']];
+    
+    const defaultVocab = [
+        {id:'v1', ko:'사과', zh:'🍎 蘋果', rom:'sa-gwa', fav:false},
+        {id:'v2', ko:'학교', zh:'🏫 學校', rom:'hak-gyo', fav:false},
+        {id:'v3', ko:'친구', zh:'👫 朋友', rom:'chin-gu', fav:false},
+        {id:'v4', ko:'사랑', zh:'❤️ 愛', rom:'sa-rang', fav:false}
+    ];
+    const defaultConv = [
+        {id:'c1', ko:'안녕하세요. 만나서 반갑습니다.', zh:'你好。很高興認識你。', rom:''},
+        {id:'c2', ko:'이름이 뭐예요?', zh:'你叫什麼名字？', rom:''},
+        {id:'c3', ko:'아이스 아메리카ノ 한 잔 주세요.', zh:'請給我一杯冰美式咖啡。', rom:''}
+    ];
+
+    // 從 LocalStorage 讀取或初始化資料
+    let myVocab = JSON.parse(localStorage.getItem('myVocab')) || defaultVocab;
+    let myConv = JSON.parse(localStorage.getItem('myConv')) || defaultConv;
+    let onlyShowFav = false;
+    let currentQuizItem = null;
+
+    // 初始化載入
+    window.onload = function() {
+        renderAlphabet();
+        renderVocab();
+        renderConv();
+        nextFlashcard();
+        initQuiz();
+    };
+
+    // 頁籤切換
+    function switchTab(tabId) {
+        document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // 40音渲染
+    function renderAlphabet() {
+        let vHtml = '', cHtml = '';
+        defaultVowels.forEach(v => { vHtml += `<div class="card" onclick="speak('${v[0]}')"><div class="ko">${v[0]}</div><div class="rom">${v[1]}</div></div>`; });
+        defaultConsonants.forEach(c => { cHtml += `<div class="card" onclick="speak('${c[2]}')"><div class="ko">${c[0]}</div><div class="rom">${c[1]}</div></div>`; });
+        document.getElementById('vowels-grid').innerHTML = vHtml;
+        document.getElementById('consonants-grid').innerHTML = cHtml;
+    }
+
+    // 單字庫渲染
+    function renderVocab() {
+        let html = '';
+        let list = onlyShowFav ? myVocab.filter(v => v.fav) : myVocab;
+        if(list.length === 0) html = '<div style="text-align:center;color:#999;padding:20px;">這裡空空如也～</div>';
+        list.forEach(v => {
+            html += `
+            <div class="item-row" onclick="speak('${v.ko}')">
+                <div class="item-text">
+                    <div class="item-ko">${v.ko}</div>
+                    <div class="rom" style="color:#888; font-size:14px;">${v.rom}</div>
+                    <div style="font-size:14px; color:#555; margin-top:3px;">${v.zh}</div>
+                </div>
+                <div style="display:flex; align-items:center;">
+                    <span class="fav-btn ${v.fav?'active':''}" onclick="toggleFav('${v.id}'); event.stopPropagation();">★</span>
+                    <button class="mic-btn" onclick="startSpeechRecognition('${v.ko}'); event.stopPropagation();">🎤</button>
+                </div>
+            </div>`;
+        });
+        document.getElementById('vocab-list').innerHTML = html;
+    }
+
+    // 會話渲染
+    function renderConv() {
+        let html = '';
+        myConv.forEach(c => {
+            html += `
+            <div class="item-row" onclick="speak('${c.ko}')">
+                <div class="item-text">
+                    <div class="item-ko" style="font-size:16px;">${c.ko}</div>
+                    <div class="rom" style="color:#888; font-size:13px;">${c.rom}</div>
+                    <div style="font-size:14px; color:#666; margin-top:3px;">${c.zh}</div>
+                </div>
+                <button class="mic-btn" onclick="startSpeechRecognition('${c.ko}'); event.stopPropagation();">🎤</button>
+            </div>`;
+        });
+        document.getElementById('conv-list').innerHTML = html;
+    }
+
+    // 新增資料邏輯
+    function addNewItem() {
+        let type = document.getElementById('input-type').value;
+        let ko = document.getElementById('input-ko').value.trim();
+        let zh = document.getElementById('input-zh').value.trim();
+        let rom = document.getElementById('input-rom').value.trim();
+
+        if(!ko || !zh) { alert('請填寫韓文跟中文翻譯喔！'); return; }
+
+        let newItem = { id: Date.now().toString(), ko: ko, zh: zh, rom: rom, fav: false };
+
+        if(type === 'vocab') {
+            myVocab.push(newItem);
+            localStorage.setItem('myVocab', JSON.stringify(myVocab));
+            renderVocab();
+        } else {
+            myConv.push(newItem);
+            localStorage.setItem('myConv', JSON.stringify(myConv));
+            renderConv();
+        }
+
+        // 清空輸入框並彈窗提示
+        document.getElementById('input-ko').value = '';
+        document.getElementById('input-zh').value = '';
+        document.getElementById('input-rom').value = '';
+        alert('🎉 成功加入你的專屬課本！');
+    }
+
+    // 收藏功能切換
+    function toggleFav(id) {
+        let item = myVocab.find(v => v.id === id);
+        if(item) {
+            item.fav = !item.fav;
+            localStorage.setItem('myVocab', JSON.stringify(myVocab));
+            renderVocab();
+        }
+    }
+
+    // 收藏過濾切換
+    function toggleFavFilter() {
+        onlyShowFav = !onlyShowFav;
+        document.getElementById('filter-fav-btn').innerText = onlyShowFav ? "顯示全部" : "⭐ 只看收藏";
+        renderVocab();
+    }
+
+    // 拼音開關
+    function toggleRom() { document.body.classList.toggle('hide-rom'); }
+
+    // 語音朗讀 TTS
+    function speak(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel(); 
+            let u = new SpeechSynthesisUtterance(text);
+            u.lang = 'ko-KR'; u.rate = 0.85;
+            window.speechSynthesis.speak(u);
+        }
+    }
+
+    // 翻翻卡邏輯
+    let currentFlashIndex = 0;
+    function nextFlashcard() {
+        if(myVocab.length === 0) return;
+        document.getElementById('flashcard').classList.remove('flipped');
+        setTimeout(() => {
+            currentFlashIndex = Math.floor(Math.random() * myVocab.length);
+            let item = myVocab[currentFlashIndex];
+            document.getElementById('flash-ko').innerText = item.ko;
+            document.getElementById('flash-zh').innerText = item.zh;
+        }, 150); // 等待翻回正面的動畫完畢再換字
+    }
+
+    // 聽力測驗邏輯
+    function initQuiz() {
+        if(myVocab.length < 3) {
+            document.getElementById('quiz-options-container').innerHTML = "<p style='color:red;'>單字庫至少需要有3個單字才能進行測驗喔！請先去新增單字。</p>";
+            return;
+        }
+        document.getElementById('quiz-result').innerText = "";
+        
+        // 隨機挑選一個當答案
+        currentQuizItem = myVocab[Math.floor(Math.random() * myVocab.length)];
+        
+        // 製作三個選項（1正二邪）
+        let options = [currentQuizItem];
+        while(options.length < 3) {
+            let randomItem = myVocab[Math.floor(Math.random() * myVocab.length)];
+            if(!options.includes(randomItem)) options.push(randomItem);
+        }
+        // 打亂選項順序
+        options.sort(() => Math.random() - 0.5);
+
+        let html = '';
+        options.forEach(opt => {
+            html += `<div class="quiz-option" onclick="checkQuizAnswer('${opt.id}')">${opt.zh}</div>`;
+        });
+        document.getElementById('quiz-options-container').innerHTML = html;
+        playQuizAudio();
+    }
+
+    function playQuizAudio() { if(currentQuizItem) speak(currentQuizItem.ko); }
+
+    function checkQuizAnswer(selectedId) {
+        let resultDiv = document.getElementById('quiz-result');
+        if(selectedId === currentQuizItem.id) {
+            resultDiv.innerHTML = "<span style='color:green;'>🎉 答對了！太厲害了！</span>";
+            setTimeout(initQuiz, 1500); // 1.5秒後自動下一題
+        } else {
+            resultDiv.innerHTML = "<span style='color:red;'>❌ 答錯囉，再聽一次試試看！</span>";
+        }
+    }
+
+    // AI 發音辨識糾正功能 (Web Speech API)
+    function startSpeechRecognition(targetText) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            alert("很抱歉，您的瀏覽器或設備不支援語音辨識功能。建議使用 Chrome 瀏覽器。");
+            return;
+        }
+        
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'ko-KR'; // 設定辨識語言為韓文
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        alert(`請在按下「確定」後，對著麥克風清晰唸出：\n「 ${targetText} 」`);
+        
+        recognition.start();
+
+        recognition.onresult = function(event) {
+            let userSpeech = event.results[0][0].transcript.trim().replace(/[\s.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
+            let cleanTarget = targetText.trim().replace(/[\s.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
+            
+            if (userSpeech === cleanTarget) {
+                alert(`🎯 太完美了！辨識結果為「${event.results[0][0].transcript}」，發音非常標準！`);
+            } else {
+                alert(`接近了！您唸的是：「${event.results[0][0].transcript}」\n目標是：「${targetText}」\n再點擊一次麥克風多練習幾次吧！`);
+            }
+        };
+
+        recognition.onerror = function(event) {
+            alert("語音辨識出錯或沒聽到聲音，請確認麥克風權限已開啟。錯誤代碼：" + event.error);
+        };
+    }
+
+    // 清空資料還原預設
+    function clearAllData() {
+        if(confirm("確定要清空所有自己新增的內容，並還原回預設狀態嗎？")) {
+            localStorage.removeItem('myVocab');
+            localStorage.removeItem('myConv');
+            myVocab = defaultVocab;
+            myConv = defaultConv;
+            renderVocab();
+            renderConv();
+            initQuiz();
+            alert("已成功重設！");
+        }
+    }
+</script>
+
+</body>
+</html>
